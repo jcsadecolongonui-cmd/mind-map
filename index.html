@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mind Map PWA</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#6a1b9a">
+  <style>
+    body {
+      background: #ede7f6;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 40px 20px;
+    }
+    .container { display: flex; justify-content: center; gap: 40px; }
+    .panel {
+      background: #fff;
+      border-radius: 15px;
+      padding: 20px;
+      width: 300px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    h2 { color: #6a1b9a; margin-bottom: 10px; }
+    .date { color: #999; font-size: 14px; margin-bottom: 20px; }
+    ul { list-style: none; padding: 0; }
+    li {
+      background: #f9f9f9;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    li:hover { background: #e1bee7; }
+    .add-btn {
+      background: #6a1b9a;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      font-size: 24px;
+      cursor: pointer;
+      margin-top: 15px;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .delete-btn {
+      background: crimson;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    /* Overlay for Add Note */
+    .overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(106,27,154,0.9);
+      display: none;
+      justify-content: center;
+      align-items: center;
+    }
+    .note-box {
+      background: #fff;
+      border-radius: 15px;
+      padding: 20px;
+      width: 280px;
+      text-align: center;
+    }
+    .note-box h2 { color: #6a1b9a; margin-bottom: 20px; }
+    .note-box button {
+      background: #6a1b9a;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 15px;
+      margin: 5px;
+      cursor: pointer;
+    }
+    .note-box button:hover { background: #9c27b0; }
+    .note-box input {
+      padding:10px;width:90%;margin-bottom:15px;
+      border-radius:8px;border:1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Left Panel: Task List -->
+    <div class="panel">
+      <h2>Mind map ✏️</h2>
+      <div class="date">Feb 7, 2026</div>
+      <ul id="taskList"></ul>
+      <button class="add-btn" onclick="openNoteUI()">+</button>
+    </div>
+
+    <!-- Right Panel: Notes -->
+    <div class="panel">
+      <h2>Add note</h2>
+      <ul id="noteList"></ul>
+    </div>
+  </div>
+
+ <!-- Overlay Note UI -->
+<div class="overlay" id="noteOverlay">
+  <div class="note-box">
+    <h2>Add note</h2>
+    <input type="text" id="noteInput" placeholder="Enter note">
+
+    <!-- AM/PM toggle -->
+    <div>
+      <button onclick="setTime('AM')">Am</button>
+      <button onclick="setTime('PM')">Pm</button>
+    </div>
+
+    <!-- Calendar date picker -->
+    <div style="margin-top:15px;">
+      <input type="date" id="noteDate" style="padding:10px;width:90%;border-radius:8px;border:1px solid #ccc;">
+    </div>
+
+    <button style="margin-top:20px;" onclick="confirmNote()">Add</button>
+  </div>
+</div>
+
+  <script>
+    const taskList = document.getElementById('taskList');
+    const noteList = document.getElementById('noteList');
+    const overlay = document.getElementById('noteOverlay');
+    const noteInput = document.getElementById('noteInput');
+    let noteTime = '';
+    let noteDate = '';
+
+    window.onload = () => loadTasks();
+
+    function loadTasks() {
+      const tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+      taskList.innerHTML = '';
+      tasks.forEach((t, i) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span><input type="checkbox" ${t.done ? 'checked' : ''}> ${t.text}</span>
+                        <button class="delete-btn" onclick="deleteTask(${i})">X</button>`;
+        li.querySelector('input').addEventListener('change', () => toggleTask(i));
+        taskList.appendChild(li);
+      });
+    }
+
+    function saveTasks(tasks) {
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+      loadTasks();
+    }
+
+    function toggleTask(i) {
+      const tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+      tasks[i].done = !tasks[i].done;
+      saveTasks(tasks);
+    }
+
+    function deleteTask(i) {
+      const tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+      tasks.splice(i, 1);
+      saveTasks(tasks);
+    }
+
+    function openNoteUI() { overlay.style.display = 'flex'; }
+    function setTime(t) { noteTime = t; }
+    function setDate(d) { noteDate += d + ' '; }
+
+    function confirmNote() {
+  const note = noteInput.value.trim();
+  const dateValue = document.getElementById('noteDate').value;
+  if (note) {
+    const tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+    tasks.push({ text: `${note} (${noteTime} ${dateValue})`, done: false });
+    saveTasks(tasks);
+  }
+  noteInput.value = '';
+  noteTime = '';
+  document.getElementById('noteDate').value = '';
+  overlay.style.display = 'none';
+}
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/service-worker.js');
+    }
+  </script>
+</body>
+</html>
