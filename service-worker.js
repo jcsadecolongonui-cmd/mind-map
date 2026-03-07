@@ -3,7 +3,6 @@ const urlsToCache = [
   "/",
   "/index.html",
   "/manifest.json"
-  // Add icons and other assets here
 ];
 
 self.addEventListener("install", event => {
@@ -24,4 +23,5 @@ self.addEventListener("activate", event => {
       Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))
     )
   );
+
 });
