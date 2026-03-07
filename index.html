@@ -56,7 +56,7 @@
       padding: 5px 10px;
       cursor: pointer;
     }
-    /* Overlay for Add Note */
+    
     .overlay {
       position: fixed;
       top: 0; left: 0;
@@ -92,28 +92,24 @@
 </head>
 <body>
   <div class="container">
-    <!-- Left Panel: Task List -->
+  
     <div class="panel">
-      <h2>Mind map ✏️</h2>
+      <h2>Mind map </h2>
       <div class="date">Feb 7, 2026</div>
       <ul id="taskList"></ul>
       <button class="add-btn" onclick="openNoteUI()">+</button>
     </div>
 
-
- <!-- Overlay Note UI -->
 <div class="overlay" id="noteOverlay">
   <div class="note-box">
     <h2>Add note</h2>
     <input type="text" id="noteInput" placeholder="Enter note">
 
-    <!-- AM/PM toggle -->
     <div>
       <button onclick="setTime('AM')">Am</button>
       <button onclick="setTime('PM')">Pm</button>
     </div>
 
-    <!-- Calendar date picker -->
     <div style="margin-top:15px;">
       <input type="date" id="noteDate" style="padding:10px;width:90%;border-radius:8px;border:1px solid #ccc;">
     </div>
@@ -185,3 +181,4 @@
   </script>
 </body>
 </html>
+
